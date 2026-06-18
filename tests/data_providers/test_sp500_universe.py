@@ -10,7 +10,6 @@ import pytest
 
 from pairs.data_providers.sp500_universe import CURRENT_SP500, SP500UniverseBuilder
 
-
 pytestmark = pytest.mark.unit
 
 

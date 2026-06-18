@@ -123,9 +123,7 @@ def _sidebar() -> dict:
 def _provenance_badges(params: dict) -> None:
     """Render the two-line ``data:`` / ``universe:`` badges in the result panel."""
     data_source = "polygon" if params.get("polygon_available") else "yfinance"
-    universe_kind = (
-        "PIT" if params.get("universe_mode") == "S&P 500 PIT" else "custom"
-    )
+    universe_kind = "PIT" if params.get("universe_mode") == "S&P 500 PIT" else "custom"
     cols = st.columns(2)
     cols[0].markdown(f"**data:** `{data_source}`")
     cols[1].markdown(f"**universe:** `{universe_kind}`")
@@ -149,7 +147,7 @@ def _maybe_resolve_pit_universe(params: dict) -> list[str] | None:
         if not isinstance(anchor, date):
             anchor = date.today()
         return builder.get_membership_as_of(anchor)
-    except Exception as exc:  # noqa: BLE001 -- demo UX must never crash on PIT lookup
+    except Exception as exc:
         st.warning(f"PIT universe lookup failed; falling back to Custom. ({exc})")
         return None
 
