@@ -5,8 +5,8 @@ adapter, not the library proper. They are the layer that should have caught
 the dashboard-vs-library contract drift up front.
 
 We import the adapter without invoking Streamlit (the `@st.cache_data` /
-`@st.cache_resource` decorators are no-ops at import time — they only fire
-inside a real Streamlit script-runner context — so the underlying functions
+`@st.cache_resource` decorators are no-ops at import time - they only fire
+inside a real Streamlit script-runner context - so the underlying functions
 can be smoke-tested directly).
 """
 
@@ -92,7 +92,7 @@ def test_flatten_prices_falls_back_close_to_adj_close():
 
 
 def test_flatten_prices_raises_on_unknown_field():
-    """Unknown fields should fail loud — not return an empty frame."""
+    """Unknown fields should fail loud - not return an empty frame."""
     from app.cache import _flatten_prices
 
     raw = _make_yf_like_frame(["KO"])

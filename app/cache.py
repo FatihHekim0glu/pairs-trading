@@ -38,7 +38,7 @@ def _flatten_prices(raw: pd.DataFrame, field: str = "close") -> pd.DataFrame:
     """Collapse the MultiIndex ``(ticker, field)`` returned by ``load_prices``
     to a wide ``[date x ticker]`` frame for a single field.
 
-    The yfinance loader returns its native column names — ``"Close"``,
+    The yfinance loader returns its native column names - ``"Close"``,
     ``"Adj Close"``, etc. (capitalised, space-separated). The dashboard speaks
     in lowercase canonical names (``"close"``, ``"adj_close"``), so this
     function does the translation and falls back across the alias list before
@@ -256,17 +256,17 @@ def run_backtest_cached(
     dicts, so every metric the page asks for must be present here as a
     flat key:
 
-    - ``is_sharpe``, ``oos_sharpe`` — Sharpe ratios for the two windows
-    - ``max_drawdown`` — peak-to-trough on the OOS equity curve
-    - ``turnover`` — OOS annualised position turnover
-    - ``equity_curve`` — OOS equity ``pd.Series`` for the drawdown plot
-    - ``trades`` — OOS trade log
-    - ``is_result``, ``oos_result`` — full ``BacktestResult`` objects for
+    - ``is_sharpe``, ``oos_sharpe`` - Sharpe ratios for the two windows
+    - ``max_drawdown`` - peak-to-trough on the OOS equity curve
+    - ``turnover`` - OOS annualised position turnover
+    - ``equity_curve`` - OOS equity ``pd.Series`` for the drawdown plot
+    - ``trades`` - OOS trade log
+    - ``is_result``, ``oos_result`` - full ``BacktestResult`` objects for
       power users / future expansion
     """
     # Symmetric IS / OOS split: train on the year before oos_start, then
     # trade on [oos_start, oos_end]. We do TWO independent fetches so each
-    # window has its own cache key — the library's cache extends right
+    # window has its own cache key - the library's cache extends right
     # (later dates) but not left, so a previous OOS-only fetch can leave
     # the train window unsatisfied if we ask for one big range and slice.
     train_start = (pd.Timestamp(oos_start) - pd.Timedelta(days=365)).date()
