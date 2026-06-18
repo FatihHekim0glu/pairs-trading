@@ -3,7 +3,7 @@
 These tests mock `pairs.data.load_prices` to return a tz-aware MultiIndex
 frame matching what yfinance actually emits, then exercise every adapter
 function end-to-end. They are the layer that proves the dashboard talks to
-the library correctly — the unit suite under `tests/unit/` and the
+the library correctly - the unit suite under `tests/unit/` and the
 per-module suites under `tests/<module>/` do not cover this seam.
 
 If something in the adapter pipeline silently breaks (wrong kwarg name,
@@ -30,7 +30,7 @@ pytest.importorskip("streamlit", reason="streamlit not installed (in [app] extra
 
 
 # -----------------------------------------------------------------------------
-# Synthetic data factories — match the real `load_prices` return shape exactly.
+# Synthetic data factories - match the real `load_prices` return shape exactly.
 # -----------------------------------------------------------------------------
 
 
@@ -47,7 +47,7 @@ def _make_yf_panel(
     returns: tz-aware UTC DatetimeIndex, columns `(ticker, Open/High/Low/Close/Adj Close/Volume)`.
 
     If `end` is given, the index is the business-day range `[start, end]`
-    and `n` is ignored — this lets the mock cover whatever window a caller
+    and `n` is ignored - this lets the mock cover whatever window a caller
     requests.
     """
     if end is not None:
@@ -108,7 +108,7 @@ def mocked_load_prices(yf_panel_factory):
 
 
 # -----------------------------------------------------------------------------
-# fetch_prices — the seam everyone else depends on.
+# fetch_prices - the seam everyone else depends on.
 # -----------------------------------------------------------------------------
 
 
@@ -127,7 +127,7 @@ def test_fetch_prices_returns_wide_naive_index(mocked_load_prices):
 
 
 # -----------------------------------------------------------------------------
-# run_screen — full cointegration scan.
+# run_screen - full cointegration scan.
 # -----------------------------------------------------------------------------
 
 
@@ -145,7 +145,7 @@ def test_run_screen_completes_on_curated_universe(mocked_load_prices):
 
 
 # -----------------------------------------------------------------------------
-# compute_spread_cached — spread + zscore + half-life pipeline.
+# compute_spread_cached - spread + zscore + half-life pipeline.
 # -----------------------------------------------------------------------------
 
 
@@ -163,7 +163,7 @@ def test_compute_spread_cached_returns_expected_keys(mocked_load_prices):
 
 
 # -----------------------------------------------------------------------------
-# run_backtest_cached — signal construction + backtest_pair contract.
+# run_backtest_cached - signal construction + backtest_pair contract.
 # -----------------------------------------------------------------------------
 
 
@@ -203,7 +203,7 @@ def test_run_backtest_cached_degrades_when_train_history_unavailable(yf_panel_fa
     """REGRESSION: when the library's price cache holds only the OOS window
     (because earlier runs fetched only the OOS range and cache extends right
     not left), the train fetch returns empty after dropna. The adapter must
-    NOT raise — it must fall back to OOS-only with `is_sharpe=nan` so the
+    NOT raise - it must fall back to OOS-only with `is_sharpe=nan` so the
     page still renders."""
     from unittest.mock import patch as _patch
 
@@ -249,7 +249,7 @@ def test_run_backtest_cached_accepts_every_ui_sizing(sizing, mocked_load_prices)
 
 
 # -----------------------------------------------------------------------------
-# run_portfolio_cached — full multi-pair orchestration.
+# run_portfolio_cached - full multi-pair orchestration.
 # -----------------------------------------------------------------------------
 
 

@@ -116,9 +116,7 @@ class PolygonProvider:
     ) -> None:
         self._api_key = api_key if api_key is not None else os.environ.get("POLYGON_API_KEY", "")
         if not self._api_key:
-            raise ProviderAuthError(
-                "POLYGON_API_KEY is required to instantiate PolygonProvider"
-            )
+            raise ProviderAuthError("POLYGON_API_KEY is required to instantiate PolygonProvider")
         self._owns_session = session is None
         self._session = session or httpx.Client(timeout=_HTTP_TIMEOUT)
         self._bucket = _TokenBucket(rpm=rpm)
@@ -221,15 +219,11 @@ class PolygonProvider:
                 self._sleep_backoff(attempt)
                 continue
             if status_code >= 400:
-                raise ProviderError(
-                    f"Polygon {status_code} on {path}: {response.text[:200]}"
-                )
+                raise ProviderError(f"Polygon {status_code} on {path}: {response.text[:200]}")
             try:
                 return response.json()
             except ValueError as exc:
-                raise ProviderDataError(
-                    f"Polygon returned non-JSON for {path}"
-                ) from exc
+                raise ProviderDataError(f"Polygon returned non-JSON for {path}") from exc
         if isinstance(last_exc, ProviderRateLimitError):
             raise last_exc
         raise ProviderError(
@@ -238,7 +232,7 @@ class PolygonProvider:
 
     @staticmethod
     def _sleep_backoff(attempt: int) -> None:
-        delay = _BACKOFF_BASE_SECONDS * (2 ** attempt) + random.uniform(0.0, 0.25)
+        delay = _BACKOFF_BASE_SECONDS * (2**attempt) + random.uniform(0.0, 0.25)
         time.sleep(delay)
 
     # ------------------------------------------------------------------
@@ -246,10 +240,7 @@ class PolygonProvider:
     # ------------------------------------------------------------------
 
     def _fetch_aggs(self, ticker: str, start: date, end: date) -> pd.DataFrame:
-        path = (
-            f"/v2/aggs/ticker/{ticker}/range/1/day/"
-            f"{start.isoformat()}/{end.isoformat()}"
-        )
+        path = f"/v2/aggs/ticker/{ticker}/range/1/day/{start.isoformat()}/{end.isoformat()}"
         payload = self._request(
             "GET",
             path,
@@ -268,9 +259,7 @@ class PolygonProvider:
             # America/New_York -- that would move the bar back one day.
             records.append(
                 {
-                    "Date": pd.Timestamp(ts_ms, unit="ms", tz="UTC")
-                    .tz_localize(None)
-                    .normalize(),
+                    "Date": pd.Timestamp(ts_ms, unit="ms", tz="UTC").tz_localize(None).normalize(),
                     "Open": float(bar.get("o", 0.0)),
                     "High": float(bar.get("h", 0.0)),
                     "Low": float(bar.get("l", 0.0)),

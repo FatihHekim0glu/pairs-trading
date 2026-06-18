@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -44,9 +44,7 @@ class YFinanceProvider:
 
     def get_ticker_meta(self, ticker: str) -> dict[str, Any]:
         del ticker
-        raise ProviderError(
-            "get_ticker_meta requires POLYGON_API_KEY; yfinance has no equivalent"
-        )
+        raise ProviderError("get_ticker_meta requires POLYGON_API_KEY; yfinance has no equivalent")
 
     def get_eod(self, ticker: str, start: date, end: date) -> pd.DataFrame:
         """Fetch via :func:`pairs.data.loader.load_prices` and TitleCase-normalise."""
@@ -67,17 +65,18 @@ class YFinanceProvider:
                 str(start),
                 str(end_exclusive),
             )
-        except Exception as exc:  # noqa: BLE001 -- want any loader failure surfaced uniformly
-            raise ProviderDataError(
-                f"yfinance load failed for {ticker}: {exc}"
-            ) from exc
+        except Exception as exc:
+            raise ProviderDataError(f"yfinance load failed for {ticker}: {exc}") from exc
         if frame is None or frame.empty:
             return pd.DataFrame(columns=list(_OHLCV_COLUMNS))
         # Flatten MultiIndex columns: load_prices returns (ticker, field).
         if isinstance(frame.columns, pd.MultiIndex):
             level_zero = frame.columns.get_level_values(0)
             if ticker in level_zero:
-                frame = frame.loc[:, ticker]
+                # Cross-section on the ticker level drops it and keeps the
+                # field columns. Slicing a column level always yields a frame
+                # here; the stub return type is widened to Series, so narrow it.
+                frame = cast("pd.DataFrame", frame.xs(ticker, axis="columns", level=0))
             else:
                 frame.columns = frame.columns.get_level_values(-1)
         # Title-case OHLCV columns so the surface matches PolygonProvider.

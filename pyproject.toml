@@ -246,11 +246,11 @@ omit = ["src/pairs/_version.py"]
 
 [tool.coverage.report]
 # Branch coverage (`branch = true` above) is more demanding than line
-# coverage; we run at ~84% branch on the current ratchet. Set the gate at
-# 80 to give a small buffer against transient noise, and ratchet up
+# coverage; we run at ~86% combined on the current ratchet. Set the gate at
+# 85 to give a small buffer against transient noise, and ratchet up
 # (target 90) as the optional-extra paths (arch, pykalman branches)
 # pick up dedicated tests.
-fail_under = 80
+fail_under = 85
 show_missing = true
 skip_covered = false
 exclude_also = [

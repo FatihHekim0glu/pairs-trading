@@ -8,7 +8,6 @@ from pairs.data_providers.factory import make_provider
 from pairs.data_providers.polygon import PolygonProvider
 from pairs.data_providers.yfinance import YFinanceProvider
 
-
 pytestmark = pytest.mark.unit
 
 

@@ -10,7 +10,6 @@ import pytest
 from pairs.data_providers.exceptions import ProviderDataError, ProviderError
 from pairs.data_providers.yfinance import YFinanceProvider
 
-
 pytestmark = pytest.mark.unit
 
 
@@ -37,9 +36,7 @@ def test_yfinance_get_eod_rejects_inverted_range() -> None:
 
 def test_yfinance_get_eod_delegates_to_load_prices(monkeypatch: pytest.MonkeyPatch) -> None:
     """A successful loader call must yield TitleCase OHLCV columns."""
-    idx = pd.DatetimeIndex(
-        [pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")], name="Date"
-    )
+    idx = pd.DatetimeIndex([pd.Timestamp("2024-01-02"), pd.Timestamp("2024-01-03")], name="Date")
     frame = pd.DataFrame(
         {
             ("AAPL", "Open"): [100.0, 101.0],

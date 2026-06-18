@@ -1,16 +1,16 @@
 # pairs-trading
 
-> **Now live as an interactive web tool at https://fatihhekimoglu-platform.vercel.app/tools/pairs-trading** — part of the fatihhekimoglu.com quantitative-tools platform. The Streamlit app here remains usable for local development; the hosted version uses the same compute library wrapped in a FastAPI backend.
+> **Now live as an interactive web tool at https://fatihhekimoglu-platform.vercel.app/tools/pairs-trading**, part of the fatihhekimoglu.com quantitative-tools platform. The Streamlit app here remains usable for local development; the hosted version uses the same compute library wrapped in a FastAPI backend.
 
 Cointegration-based statistical arbitrage with walk-forward validation, Deflated Sharpe ratios, and an honest in-sample-vs-out-of-sample comparison. The Out-of-Sample number is the headline because that is what survives contact with the future.
 
 ![CI](https://github.com/FatihHekim0glu/pairs-trading/actions/workflows/ci.yml/badge.svg) ![Coverage](https://codecov.io/gh/FatihHekim0glu/pairs-trading/branch/main/graph/badge.svg) ![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Python](https://img.shields.io/badge/python-3.11+-blue.svg) ![Ruff](https://img.shields.io/badge/code%20style-ruff-blue.svg) ![Mypy](https://img.shields.io/badge/types-mypy%20strict-blue.svg)
 
-![In-sample vs Out-of-Sample Sharpe — pending generation by app/plots/is_vs_oos_bars.py](assets/money_chart.png)
+![In-sample vs Out-of-Sample Sharpe, pending generation by app/plots/is_vs_oos_bars.py](assets/money_chart.png)
 
 ## Why this project
 
-Most public pairs-trading repositories report an in-sample Sharpe above 2 and stop there. This project tests hundreds of pairs with rolling cointegration, walk-forward validation, and a Deflated Sharpe Ratio that accounts for the multiple-testing problem; the median surviving pair drops sharply from in-sample to out-of-sample. The repository exists to make that decay visible, reproducible, and honest.
+Most public pairs-trading repositories report an in-sample Sharpe above 2 and stop there. This project tests hundreds of pairs with rolling cointegration, walk-forward validation, and a Deflated Sharpe Ratio that accounts for the multiple-testing problem; the median surviving pair drops sharply from in-sample to out-of-sample. The repository exists to make that decay visible and reproducible.
 
 ## 60-second Quickstart
 
@@ -28,7 +28,7 @@ streamlit run app/streamlit_app.py
 
 ## Methodology summary
 
-- Data layer normalizes prices, dividends, and splits from a vendor-neutral interface; survivorship caveats are documented.
+- Data layer normalises prices and corporate actions (dividends plus splits) from a vendor-neutral interface; survivorship caveats are documented.
 - Pre-screen pairs by sector membership, correlation floor, and minimum overlapping history before any cointegration test runs.
 - Primary cointegration test is Engle-Granger; Johansen provides a confirming rank check; KPSS stationarity on the residual is the fourth-cell consistency check.
 - Multiple-testing correction uses Benjamini-Hochberg FDR across all candidate pairs in each training window.
@@ -45,12 +45,12 @@ Pairs trading is the strategy class most sensitive to survivorship bias because 
 
 The repo now ships with a two-tier data layer that lets you opt into an honest backtest without changing call sites:
 
-- `pairs.data_providers.PolygonProvider` -- REST client for Polygon.io with token-bucket rate limiting (100 rpm Starter tier), exponential backoff on 429/5xx, and three endpoints: `get_eod`, `get_ticker_meta`, and crucially `get_grouped_daily`. The grouped-daily endpoint returns every ticker that *actually* traded on a given historical calendar date -- delisted and acquired names included. That is the single piece of data the free yfinance feed cannot give you, and it is what makes a point-in-time universe possible at this price point.
-- `pairs.data_providers.YFinanceProvider` -- mirrors the same surface and delegates to the existing parquet cache so local dev keeps working without a key. Grouped-daily and ticker-meta raise `ProviderError` because yfinance has no equivalent.
-- `pairs.data_providers.make_provider()` -- environment-driven factory. Returns Polygon when `POLYGON_API_KEY` is set, yfinance otherwise. The rest of the codebase depends on the abstract surface, not the concrete class.
-- `pairs.data_providers.SP500UniverseBuilder` -- intersects a snapshot of modern S&P 500 constituents with Polygon's grouped-daily list at each as-of date. Members who were not trading on that date (pre-IPO, post-delisting) are dropped; `get_membership_window(start, end, freq="ME")` returns one list per month-end so the request count scales with rebalances, not calendar days.
+- `pairs.data_providers.PolygonProvider`: REST client for Polygon.io with token-bucket rate limiting (100 rpm Starter tier), exponential backoff on 429/5xx, and three endpoints: `get_eod`, `get_ticker_meta`, and `get_grouped_daily`. The grouped-daily endpoint returns every ticker that *actually* traded on a given historical calendar date, including names that were later delisted or acquired. That is the single piece of data the free yfinance feed cannot give you, and it is what makes a point-in-time universe possible at this price point.
+- `pairs.data_providers.YFinanceProvider`: mirrors the same surface and delegates to the existing parquet cache so local dev keeps working without a key. Grouped-daily and ticker-meta raise `ProviderError` because yfinance has no equivalent.
+- `pairs.data_providers.make_provider()`: environment-driven factory. Returns Polygon when `POLYGON_API_KEY` is set, yfinance otherwise. The rest of the codebase depends on the abstract surface, not the concrete class.
+- `pairs.data_providers.SP500UniverseBuilder`: intersects a snapshot of modern S&P 500 constituents with Polygon's grouped-daily list at each as-of date. Members who were not trading on that date (pre-IPO, post-delisting) are dropped; `get_membership_window(start, end, freq="ME")` returns one list per month-end so the request count scales with rebalances, not calendar days.
 
-The Streamlit Pair Finder exposes a "Pair selection universe" toggle (Custom vs S&P 500 PIT) and prints two provenance badges in the result panel -- `data: polygon|yfinance` and `universe: PIT|custom` -- so the source of every number on screen is visible. PIT is the right default for any honest research run; Custom remains useful for narrow sector studies (`xlk_v1`, `curated_25_v1`).
+The Streamlit Pair Finder exposes a "Pair selection universe" toggle (Custom vs S&P 500 PIT) and prints two provenance badges in the result panel, `data: polygon|yfinance` and `universe: PIT|custom`, so the source of every number on screen is visible. PIT is the right default for any honest research run; Custom remains useful for narrow sector studies (`xlk_v1`, `curated_25_v1`).
 
 To enable the Polygon path:
 

@@ -48,7 +48,7 @@ def test_kalman_backend_parity() -> None:
     state-space conventions (transition-covariance scaling, initial-state
     diffuse-prior handling, etc.), so per-bar equality is unrealistic.
     The honest contract is: both backends converge to similar dynamics
-    after the burn-in period — high Pearson correlation on the steady-
+    after the burn-in period - high Pearson correlation on the steady-
     state slice, and final values within a few percent.
     """
     pytest.importorskip("pykalman")

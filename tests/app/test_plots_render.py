@@ -1,6 +1,6 @@
 """Smoke tests for every ``app/plots/*.py`` render function.
 
-The render functions are thin wrappers around Plotly / pandas Styler — the
+The render functions are thin wrappers around Plotly / pandas Styler - the
 kind of presentation code that breaks silently across pandas/plotly major
 versions (e.g. ``Styler.applymap`` removed in pandas 3.0). Without this
 file, that class of bug only surfaces when a user clicks the page.
@@ -72,7 +72,7 @@ def synth_spread_zscore() -> tuple[pd.Series, pd.Series]:
 def synth_diagnostics() -> pd.DataFrame:
     """A ScreenResult-style diagnostics DataFrame.
 
-    This is the EXACT shape `pair_scan_table.render` consumes — used to
+    This is the EXACT shape `pair_scan_table.render` consumes - used to
     catch styler / display bugs at test time."""
     return pd.DataFrame(
         {
@@ -89,7 +89,7 @@ def synth_diagnostics() -> pd.DataFrame:
 
 
 # -----------------------------------------------------------------------------
-# Streamlit patcher — narrow mock that only replaces the specific st.X calls
+# Streamlit patcher - narrow mock that only replaces the specific st.X calls
 # `pair_scan_table.render` makes, leaving the rest of the imported `streamlit`
 # module intact so other libraries (st_aggrid, internal logging) keep working.
 # -----------------------------------------------------------------------------
@@ -173,7 +173,7 @@ def test_pair_contribution_render_returns_figure():
 
 
 # -----------------------------------------------------------------------------
-# Renders that touch streamlit (need the mock) — this includes the styler
+# Renders that touch streamlit (need the mock) - this includes the styler
 # bug that broke production today.
 # -----------------------------------------------------------------------------
 
@@ -214,7 +214,7 @@ def test_pair_scan_table_render_full(patched_streamlit, synth_diagnostics, monke
 
 
 # -----------------------------------------------------------------------------
-# Gantt — depends on a walk-forward result object with .fold_train_test_bounds
+# Gantt - depends on a walk-forward result object with .fold_train_test_bounds
 # -----------------------------------------------------------------------------
 
 

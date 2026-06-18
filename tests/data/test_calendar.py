@@ -56,7 +56,7 @@ def test_align_forward_fill_caps_at_one_session() -> None:
     df.iloc[5:12] = float("nan")
     aligned = align_to_sessions(df)
     # ffill(limit=1) refills exactly the first NaN; subsequent NaN sessions
-    # in the same gap must stay NaN — that is the "cap at one session" claim.
+    # in the same gap must stay NaN - that is the "cap at one session" claim.
     nan_count = aligned.iloc[:, 0].isna().sum()
     assert nan_count >= 3, (
         f"expected at least 3 surviving NaN rows after ffill(limit=1) on a "
