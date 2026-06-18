@@ -15,14 +15,13 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Union
 
 from pairs.data_providers.polygon import PolygonProvider
 from pairs.data_providers.yfinance import YFinanceProvider
 
 logger = logging.getLogger(__name__)
 
-Provider = Union[PolygonProvider, YFinanceProvider]
+Provider = PolygonProvider | YFinanceProvider
 
 
 def make_provider(api_key: str | None = None) -> Provider:

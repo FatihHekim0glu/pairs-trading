@@ -22,7 +22,6 @@ from pairs.data_providers.exceptions import (
 )
 from pairs.data_providers.polygon import PolygonProvider, _TokenBucket
 
-
 pytestmark = pytest.mark.unit
 
 
@@ -58,9 +57,7 @@ def _make_session(*responses: MagicMock) -> MagicMock:
 @pytest.fixture(autouse=True)
 def _no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
     """Disable backoff sleeps so retry-heavy tests run instantly."""
-    monkeypatch.setattr(
-        "pairs.data_providers.polygon.time.sleep", lambda *_a, **_k: None
-    )
+    monkeypatch.setattr("pairs.data_providers.polygon.time.sleep", lambda *_a, **_k: None)
 
 
 # ---------------------------------------------------------------------------
@@ -270,22 +267,20 @@ def test_token_bucket_does_not_block_under_rpm() -> None:
     # Under the cap, acquisitions return immediately.
     for _ in range(5):
         bucket.acquire()
-    assert len(bucket._window) == 5  # noqa: SLF001 -- white-box check
+    assert len(bucket._window) == 5
 
 
 def test_token_bucket_evicts_old_entries(monkeypatch: pytest.MonkeyPatch) -> None:
     """The sliding window must drop entries older than the configured period."""
     bucket = _TokenBucket(rpm=2)
     fake_now = [1000.0]
-    monkeypatch.setattr(
-        "pairs.data_providers.polygon.time.monotonic", lambda: fake_now[0]
-    )
+    monkeypatch.setattr("pairs.data_providers.polygon.time.monotonic", lambda: fake_now[0])
     bucket.acquire()
     bucket.acquire()
     # Advance well past the 60-second window; next acquire must succeed without sleeping.
     fake_now[0] += 120.0
     bucket.acquire()
-    assert len(bucket._window) == 1  # noqa: SLF001 -- white-box check
+    assert len(bucket._window) == 1
 
 
 # ---------------------------------------------------------------------------

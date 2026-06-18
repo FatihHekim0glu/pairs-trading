@@ -47,6 +47,7 @@ logger = logging.getLogger(__name__)
 # core/s-and-p-500-companies (mirror of Wikipedia's table). Used as the
 # "modern constituents" set; intersected with Polygon's grouped-daily to
 # produce a point-in-time membership approximation.
+# fmt: off
 CURRENT_SP500: tuple[str, ...] = (
     "MMM", "AOS", "ABT", "ABBV", "ACN", "ADBE", "AMD", "AES", "AFL", "A",
     "APD", "ABNB", "AKAM", "ALB", "ARE", "ALGN", "ALLE", "LNT", "ALL", "GOOGL",
@@ -99,6 +100,7 @@ CURRENT_SP500: tuple[str, ...] = (
     "DIS", "WBD", "WM", "WAT", "WEC", "WFC", "WELL", "WST", "WDC", "WY",
     "WHR", "WMB", "WTW", "WYNN", "XEL", "XYL", "YUM", "ZBRA", "ZBH", "ZTS",
 )
+# fmt: on
 
 
 class SP500UniverseBuilder:
@@ -111,7 +113,7 @@ class SP500UniverseBuilder:
     keyed by anchor date.
     """
 
-    def __init__(self, provider: "PolygonProvider") -> None:
+    def __init__(self, provider: PolygonProvider) -> None:
         self._provider = provider
 
     # ------------------------------------------------------------------
@@ -127,9 +129,7 @@ class SP500UniverseBuilder:
         """
         grouped = self._provider.get_grouped_daily(as_of)
         if grouped is None or grouped.empty:
-            logger.warning(
-                "grouped-daily empty for %s; returning empty membership", as_of
-            )
+            logger.warning("grouped-daily empty for %s; returning empty membership", as_of)
             return []
         active = set(grouped.index)
         return sorted(t for t in CURRENT_SP500 if t in active)
@@ -153,9 +153,7 @@ class SP500UniverseBuilder:
             raise ValueError(f"start ({start}) must be <= end ({end})")
         anchors = pd.date_range(start=start, end=end, freq=freq)
         if len(anchors) == 0:
-            anchors = pd.DatetimeIndex(
-                [pd.Timestamp(start), pd.Timestamp(end)]
-            ).unique()
+            anchors = pd.DatetimeIndex([pd.Timestamp(start), pd.Timestamp(end)]).unique()
         result: dict[date, list[str]] = {}
         for ts in anchors:
             d = ts.date() if hasattr(ts, "date") else ts
